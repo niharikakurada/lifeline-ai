@@ -1,0 +1,107 @@
+{
+  "_WARNING": "PLACEHOLDER RULES — NOT CLINICALLY VALIDATED. Replace with the official hackathon triage rubric and thresholds before ANY clinical use.",
+  "_status": "UNCONFIGURED",
+  "_notes": "Any rule with enabled=true and threshold=null will be treated as UNCONFIGURED and force the case into the UNCERTAIN pathway. Do NOT mark a case routine if any enabled critical rule is unconfigured.",
+
+  "version": "0.0.1-placeholder",
+
+  "critical_rules": [
+    {
+      "id": "spo2_low",
+      "description": "PLACEHOLDER: Oxygen saturation below threshold",
+      "enabled": true,
+      "threshold": null,
+      "unit": "%",
+      "operator": "<",
+      "field": "spo2",
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Low oxygen saturation (threshold pending official configuration)"
+    },
+    {
+      "id": "rr_high",
+      "description": "PLACEHOLDER: Respiratory rate above threshold",
+      "enabled": true,
+      "threshold": null,
+      "unit": "breaths/min",
+      "operator": ">",
+      "field": "respiratory_rate",
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Elevated respiratory rate (threshold pending official configuration)"
+    },
+    {
+      "id": "sbp_low",
+      "description": "PLACEHOLDER: Systolic BP below threshold",
+      "enabled": true,
+      "threshold": null,
+      "unit": "mmHg",
+      "operator": "<",
+      "field": "systolic_bp",
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Low systolic blood pressure (threshold pending official configuration)"
+    },
+    {
+      "id": "temp_high",
+      "description": "PLACEHOLDER: Temperature above threshold",
+      "enabled": true,
+      "threshold": null,
+      "unit": "C",
+      "operator": ">",
+      "field": "temperature_c",
+      "level_on_trigger": "EMERGENCY",
+      "reason": "High temperature (threshold pending official configuration)"
+    },
+    {
+      "id": "hr_high",
+      "description": "PLACEHOLDER: Heart rate above threshold",
+      "enabled": true,
+      "threshold": null,
+      "unit": "bpm",
+      "operator": ">",
+      "field": "pulse",
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Elevated heart rate (threshold pending official configuration)"
+    }
+  ],
+
+  "keyword_rules": [
+    {
+      "id": "kw_chest_pain",
+      "description": "PLACEHOLDER: Chest pain keyword",
+      "enabled": true,
+      "keywords": ["chest pain", "chest tightness", "pressure in chest"],
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Reported chest pain (keyword rule — placeholder)"
+    },
+    {
+      "id": "kw_breathless",
+      "description": "PLACEHOLDER: Severe breathlessness keyword",
+      "enabled": true,
+      "keywords": ["cannot breathe", "can't breathe", "severe breathless", "gasping"],
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Reported severe breathing difficulty (keyword rule — placeholder)"
+    },
+    {
+      "id": "kw_unconscious",
+      "description": "PLACEHOLDER: Loss of consciousness keyword",
+      "enabled": true,
+      "keywords": ["unconscious", "fainted", "not responding"],
+      "level_on_trigger": "EMERGENCY",
+      "reason": "Reported loss of consciousness (keyword rule — placeholder)"
+    }
+  ],
+
+  "routine_eligibility": {
+    "_notes": "A case can only be routed to routine OPD if ALL critical rules are configured AND no emergency rule fires AND ML (if available) does not flag higher urgency. If this block is unconfigured, all cases go to UNCERTAIN.",
+    "configured": false,
+    "allowed_departments": []
+  },
+
+  "triage_levels": {
+    "_notes": "PLACEHOLDER 5-level mapping. Replace with official rubric.",
+    "LEVEL_1": { "label": "Resuscitation", "requires_staff_now": true },
+    "LEVEL_2": { "label": "Emergent", "requires_staff_now": true },
+    "LEVEL_3": { "label": "Urgent", "requires_staff_now": true },
+    "LEVEL_4": { "label": "Less Urgent", "requires_staff_now": false },
+    "LEVEL_5": { "label": "Non-Urgent", "requires_staff_now": false }
+  }
+}

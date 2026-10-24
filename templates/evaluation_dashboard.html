@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Evaluation — LIFE-LINE AI{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Model evaluation</h1>
+
+  {% if not trained %}
+    <div class="callout callout-warn">
+      <strong>Model not trained — dataset required.</strong><br>
+      {{ message }}
+    </div>
+    <p class="muted">
+      To train a model:
+      <code>python -m ml.data_import --csv ml/datasets/opd.csv --out ml/datasets/clean.csv</code><br>
+      <code>python -m ml.train_model --csv ml/datasets/clean.csv --out-dir ml/models</code>
+    </p>
+  {% else %}
+    <p class="muted">Reported on the held-out test split only.</p>
+
+    <h2>Per-class recall</h2>
+    <table class="metrics-table">
+      <thead><tr><th>Class</th><th>Recall</th></tr></thead>
+      <tbody>
+        {% for k, v in metrics.test.per_class_recall.items() %}
+          <tr><td>{{ k }}</td><td>{{ "%.3f"|format(v) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Confusion matrix</h2>
+    <table class="metrics-table">
+      <thead>
+        <tr><th></th>{% for l in metrics.test.labels %}<th>{{ l }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in metrics.test.confusion_matrix %}
+          <tr>
+            <th>{{ metrics.test.labels[loop.index0] }}</th>
+            {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p class="muted small">
+      This dashboard never reports invented accuracy values. If a metric is missing,
+      it is because training has not yet produced it.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

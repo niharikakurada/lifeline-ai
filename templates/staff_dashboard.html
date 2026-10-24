@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Staff dashboard — LIFE-LINE AI{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <header class="dash-head">
+    <h1>Staff dashboard</h1>
+    <div class="dash-meta">
+      <span id="poll-status" class="muted small">auto-refresh every 5s</span>
+      <a class="btn btn-outline" href="{{ url_for('staff.logout') }}">Sign out</a>
+    </div>
+  </header>
+
+  <div class="dash-grid">
+    <section class="dash-col">
+      <h2>🚨 Alerts</h2>
+      <div id="alerts-list" class="alert-list">
+        {% for a in alerts %}
+          <article class="alert alert-{{ a.severity|lower }}" data-id="{{ a.alert_id }}">
+            <header>
+              <span class="badge badge-{{ a.severity|lower }}">{{ a.severity }}</span>
+              <strong>{{ a.title }}</strong>
+              <time class="muted small">{{ a.created_at|prettytime }}</time>
+            </header>
+            <p><strong>Visit:</strong> <code>{{ a.visit_id }}</code></p>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-outline ack-btn" data-id="{{ a.alert_id }}">Acknowledge</button>
+              <button class="btn btn-sm btn-primary resolve-btn" data-id="{{ a.alert_id }}">Resolve…</button>
+            </div>
+          </article>
+        {% else %}
+          <p class="muted">No open alerts.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="dash-col">
+      <h2>⏳ Waiting tokens</h2>
+      <ul id="tokens-list" class="token-list">
+        {% for t in tokens %}
+          <li class="token-row">
+            <span class="token-num">{{ t.token_number }}</span>
+            <span class="muted small">{{ t.queue_category }}{% if t.department %} · {{ t.department }}{% endif %}</span>
+            <time class="muted small">{{ t.created_at|prettytime }}</time>
+          </li>
+        {% else %}
+          <li class="muted">No waiting tokens.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="dash-col">
+      <h2>📣 Queue Guardian</h2>
+      <ul id="reassess-list" class="reassess-list">
+        {% for r in reassessments %}
+          <li class="reassess-row" data-id="{{ r.reassessment_id }}">
+            <div>
+              <strong>{{ r.patient_name or "—" }}</strong>
+              <span class="muted small">· {{ r.severity }}</span>
+            </div>
+            <div class="muted small">{{ r.reported_change }}</div>
+            <button class="btn btn-sm btn-outline resolve-reassess-btn"
+                    data-id="{{ r.reassessment_id }}">Mark resolved</button>
+          </li>
+        {% else %}
+          <li class="muted">No reassessment requests.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

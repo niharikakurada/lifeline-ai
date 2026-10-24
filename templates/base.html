@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ current_lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}LIFE-LINE AI{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" media="print" href="{{ url_for('static', filename='css/print.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header class="app-header" role="banner">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">✚</span>
+    <span class="brand-text">LIFE-LINE AI</span>
+    <span class="brand-sub">Smart OPD Triage Assistant (Prototype)</span>
+  </div>
+  <nav class="app-nav" aria-label="Main navigation">
+    <a href="{{ url_for('patient.welcome') }}">Kiosk</a>
+    <a href="{{ url_for('staff.dashboard') }}">Staff</a>
+    <a href="{{ url_for('evaluation.dashboard') }}">Evaluation</a>
+    <a href="{{ url_for('change_language') }}" class="lang-switch">
+      🌐 {{ t('change_language') }}
+    </a>
+  </nav>
+</header>
+
+<main id="main" role="main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="app-footer" role="contentinfo">
+  <p>{{ t('footer_notice') }}</p>
+</footer>
+
+<script>
+  window.LIFELINE_T = {{ translations_bundle|tojson }};
+  window.LIFELINE_LANG = {{ current_lang|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/virtual_keyboard.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

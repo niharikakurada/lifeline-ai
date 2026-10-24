@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Result — LIFE-LINE AI{% endblock %}
+
+{% block content %}
+{% set route = decision.route %}
+
+<section class="result result-{{ route|lower }}" role="status" aria-live="assertive">
+  {% if route == "EMERGENCY" %}
+    <h1>⚠ {{ t('result_emergency_title') }}</h1>
+    <p class="big">{{ decision.message }}</p>
+    <div class="callout callout-danger">{{ t('result_emergency_callout') }}</div>
+  {% elif route == "UNCERTAIN" %}
+    <h1>⚠ {{ t('result_uncertain_title') }}</h1>
+    <p class="big">{{ decision.message }}</p>
+    <div class="callout callout-warn">{{ t('result_uncertain_callout') }}</div>
+  {% else %}
+    <h1>✔ {{ t('result_routine_title') }}</h1>
+    <p class="big">{{ decision.message }}</p>
+    {% if token %}
+      <div class="token-box">
+        <div class="token-label">{{ t('your_token') }}</div>
+        <div class="token-number">{{ token.token_number }}</div>
+        <div class="token-dept muted">{{ t('result_dept') }}: {{ token.department or t('dept_assigned') }}</div>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <div class="panel-grid">
+    <div class="panel">
+      <h2>{{ t('result_detected') }}</h2>
+      {% if decision.warning_signs %}
+        <ul class="warning-list">
+          {% for w in decision.warning_signs %}<li>⚠ {{ w }}</li>{% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{{ t('result_no_warning') }}</p>
+      {% endif %}
+      {% if decision.reasons %}
+        <h3>{{ t('result_why') }}</h3>
+        <ul>{% for r in decision.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>{{ t('result_dq') }}</h2>
+      {% if decision.data_quality_flags %}
+        <ul>{% for f in decision.data_quality_flags %}<li>{{ f }}</li>{% endfor %}</ul>
+      {% else %}
+        <p class="muted">{{ t('result_no_dq') }}</p>
+      {% endif %}
+      <h3>{{ t('result_staff_review') }}</h3>
+      <p>{{ t('result_staff_yes') if decision.immediate_staff_review else t('result_staff_no') }}</p>
+      {% if decision.recommended_dept %}
+        <h3>{{ t('result_dept') }}</h3>
+        <p>{{ decision.recommended_dept }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="notice-card">{{ t('result_no_diagnosis') }}</div>
+
+  <div class="form-actions">
+    <a class="btn btn-primary btn-xl" href="{{ url_for('token.receipt', visit_id=visit_id) }}">
+      🧾 {{ t('view_receipt') }}
+    </a>
+    <button class="btn btn-danger btn-xl" id="getting-worse-again" type="button">
+      ⚠ {{ t('getting_worse_again') }}
+    </button>
+    <a class="btn btn-outline btn-xl" href="{{ url_for('patient.start_over') }}">
+      {{ t('start_over') }}
+    </a>
+  </div>
+</section>
+
+<div id="qg-modal" class="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-inner">
+    <h2>⚠ {{ t('qg_title') }}</h2>
+    <form id="qg-form">
+      <label>{{ t('qg_change') }}<textarea name="reported_change" rows="2"></textarea></label>
+      <label>{{ t('qg_new_symptoms') }}<textarea name="new_symptoms" rows="2"></textarea></label>
+      <label>{{ t('qg_feel') }}
+        <select name="severity">
+          <option value="worse">{{ t('qg_worse') }}</option>
+          <option value="same">{{ t('qg_same') }}</option>
+          <option value="better">{{ t('qg_better') }}</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">{{ t('qg_send') }}</button>
+        <button type="button" class="btn btn-outline" id="qg-cancel">{{ t('qg_cancel') }}</button>
+      </div>
+    </form>
+    <div id="qg-result" class="muted" aria-live="polite"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/kiosk.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ t('avatar_title') }} — LIFE-LINE AI{% endblock %}
+{% block body_class %}avatar-page{% endblock %}
+
+{% block content %}
+<section class="avatar-live-wrap">
+
+  <div class="avatar-live-header">
+    <h1>{{ t('avatar_title') }}</h1>
+    <p class="muted small" id="mode-label">{{ t('avatar_mode_default') }}</p>
+  </div>
+
+  <div class="avatar-live-stage">
+    <div class="avatar avatar-live" id="live-avatar" data-state="idle" aria-hidden="true">
+      <div class="avatar-face">
+        <div class="avatar-eye left"></div>
+        <div class="avatar-eye right"></div>
+        <div class="avatar-mouth"></div>
+      </div>
+      <span class="avatar-ring" aria-hidden="true"></span>
+    </div>
+
+    <div class="avatar-status" id="avatar-status" role="status" aria-live="polite">
+      {{ t('avatar_start_hint') }}
+    </div>
+
+    <button class="btn btn-primary btn-xl" id="start-btn" type="button">
+      ▶ {{ t('avatar_start_btn') }}
+    </button>
+
+    <button class="btn btn-outline btn-xl" id="skip-btn" type="button" style="display:none">
+      ⌨ {{ t('avatar_type_instead') }}
+    </button>
+  </div>
+
+  <div class="avatar-live-transcript" id="transcript" role="log" aria-live="polite">
+    <!-- Chat bubbles appear here -->
+  </div>
+
+  <div class="avatar-live-fallback" id="fallback" hidden>
+    <label for="fallback-input" class="sr-only">{{ t('avatar_fallback_placeholder') }}</label>
+    <input id="fallback-input" type="text" maxlength="500"
+           placeholder="{{ t('avatar_fallback_placeholder') }}">
+    <button class="btn btn-primary" id="fallback-send" type="button">{{ t('send_btn') }}</button>
+  </div>
+
+  <div class="avatar-live-actions">
+    <button class="btn btn-danger-outline btn-xl" id="worse-btn" type="button">
+      ⚠ {{ t('getting_worse_again') }}
+    </button>
+    <a class="btn btn-outline btn-xl" href="{{ url_for('patient.start_over') }}">
+      ← {{ t('back_btn') }}
+    </a>
+  </div>
+
+  <p class="muted small avatar-live-note">
+    {{ t('avatar_note') }}
+  </p>
+
+</section>
+
+<form id="avatar-submit-form" method="post"
+      action="{{ url_for('patient.avatar_submit') }}" hidden>
+  <input type="hidden" name="avatar_payload" id="avatar-payload">
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/avatar_live.js') }}"></script>
+{% endblock %}

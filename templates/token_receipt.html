@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ t('receipt_title') }}{% endblock %}
+{% block body_class %}receipt-page{% endblock %}
+
+{% block content %}
+<section class="receipt" id="receipt">
+  <header class="receipt-head">
+    <div class="receipt-hospital">{{ receipt.hospital_name }}</div>
+    <div class="receipt-sub">{{ t('receipt_title') }}</div>
+    {% if receipt.prototype_notice %}
+      <div class="receipt-prototype">{{ t('receipt_prototype') }}</div>
+    {% endif %}
+  </header>
+
+  {% if receipt.route == "EMERGENCY" %}
+    <div class="callout callout-danger">
+      <strong>URGENT:</strong> {{ t('result_emergency_callout') }}
+      {% if receipt.department %}
+        <br><br><strong>{{ t('result_dept') }}: {{ receipt.department }}</strong>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <table class="receipt-table">
+    <tbody>
+      <tr><th>{{ t('receipt_patient') }}</th><td>{{ receipt.patient_name }}</td></tr>
+      <tr><th>{{ t('receipt_visit') }}</th><td><code>{{ receipt.visit_id }}</code></td></tr>
+
+      {% if receipt.token_number %}
+        <tr><th>{{ t('receipt_token') }}</th><td class="receipt-token">{{ receipt.token_number }}</td></tr>
+        <tr><th>{{ t('receipt_queue') }}</th><td>{{ receipt.queue_category or "OPD" }}</td></tr>
+      {% else %}
+        <tr><th>{{ t('receipt_type') }}</th><td>{{ t('receipt_internal') }}</td></tr>
+      {% endif %}
+
+      {% if receipt.department %}
+        <tr><th>{{ t('result_dept') }}</th><td><strong>{{ receipt.department }}</strong></td></tr>
+      {% endif %}
+
+      {% if receipt.triage_level %}
+        <tr><th>Triage</th><td>{{ receipt.triage_level }}</td></tr>
+      {% endif %}
+
+      <tr><th>{{ t('receipt_issued') }}</th><td>{{ receipt.issued_at }}</td></tr>
+      <tr><th>{{ t('receipt_printed') }}</th><td>{{ receipt.printed_at }}</td></tr>
+    </tbody>
+  </table>
+
+  <section class="receipt-notices">
+    <h2>{{ t('receipt_notes') }}</h2>
+    <ul>
+      {% for n in receipt.notices %}<li>{{ n }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <footer class="receipt-foot">
+    <p class="small muted">{{ t('receipt_footer') }}</p>
+  </footer>
+</section>
+
+<div class="form-actions no-print">
+  <button class="btn btn-primary btn-xl" id="print-btn" type="button">🖨 {{ t('receipt_print') }}</button>
+  <button class="btn btn-outline btn-xl" id="sim-print-btn" type="button">👁 {{ t('receipt_simprint') }}</button>
+  <a class="btn btn-outline btn-xl" href="{{ url_for('patient.start_over') }}">🆕 {{ t('receipt_new_patient') }}</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("print-btn").addEventListener("click", () => window.print());
+  document.getElementById("sim-print-btn").addEventListener("click", () => {
+    document.body.classList.add("sim-print");
+    window.print();
+    setTimeout(() => document.body.classList.remove("sim-print"), 500);
+  });
+</script>
+{% endblock %}

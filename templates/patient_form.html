@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t('form_title') }} — LIFE-LINE AI{% endblock %}
+
+{% block content %}
+<section class="card">
+  <header class="card-head">
+    <h1>{{ t('form_title') }}</h1>
+    <p class="muted">{{ t('form_note') }}</p>
+  </header>
+
+  <form method="post" action="{{ url_for('patient.patient_form') }}" class="form" novalidate>
+    <fieldset>
+      <legend>{{ t('about_you') }}</legend>
+
+      <label>{{ t('name_label') }}
+        <input type="text" name="patient_name" maxlength="100" autocomplete="name">
+      </label>
+
+      <label>{{ t('age_label') }}
+        <input type="number" name="patient_age" min="0" max="120" inputmode="numeric">
+      </label>
+
+      <label>{{ t('sex_label') }}
+        <select name="patient_sex">
+          <option value="">{{ t('sex_prefer') }}</option>
+          <option value="female">{{ t('sex_female') }}</option>
+          <option value="male">{{ t('sex_male') }}</option>
+          <option value="other">{{ t('sex_other') }}</option>
+        </select>
+      </label>
+
+      <label>{{ t('patient_type_label') }}
+        <select name="patient_type">
+          <option value="new">{{ t('new_patient') }}</option>
+          <option value="returning">{{ t('returning_patient') }}</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ t('complaint_legend') }}</legend>
+      <label>{{ t('complaint_label') }}
+        <textarea name="main_complaint" rows="3" maxlength="2000"
+          placeholder="{{ t('complaint_placeholder') }}"></textarea>
+      </label>
+      <label>{{ t('history_label') }}
+        <textarea name="medical_history" rows="2" maxlength="2000"
+          placeholder="{{ t('history_placeholder') }}"></textarea>
+      </label>
+      <label>{{ t('meds_label') }}
+        <textarea name="medications" rows="2" maxlength="1000"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ t('vitals_legend') }}</legend>
+      <p class="muted small">{{ t('vitals_note') }}</p>
+      <div class="grid grid-3">
+        <label>{{ t('sbp_label') }}<input type="number" name="systolic_bp" step="1"></label>
+        <label>{{ t('dbp_label') }}<input type="number" name="diastolic_bp" step="1"></label>
+        <label>{{ t('pulse_label') }}<input type="number" name="pulse" step="1"></label>
+        <label>{{ t('temp_label') }}<input type="number" name="temperature_c" step="0.1"></label>
+        <label>{{ t('rr_label') }}<input type="number" name="respiratory_rate" step="1"></label>
+        <label>{{ t('spo2_label') }}<input type="number" name="spo2" step="1"></label>
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-xl">{{ t('continue_btn') }} ▶</button>
+      <a href="{{ url_for('patient.welcome') }}" class="btn btn-outline btn-xl">← {{ t('back_btn') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

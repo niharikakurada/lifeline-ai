@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Assistant — LIFE-LINE AI{% endblock %}
+
+{% block content %}
+<section class="card">
+  <header class="card-head">
+    <div class="avatar avatar-small" aria-hidden="true">
+      <div class="avatar-face">
+        <div class="avatar-eye left"></div>
+        <div class="avatar-eye right"></div>
+        <div class="avatar-mouth"></div>
+      </div>
+    </div>
+    <div>
+      <h1>Hello! Let's go through a few quick questions.</h1>
+      <p class="muted">You can type, tap a button, or speak if your browser supports it.</p>
+    </div>
+  </header>
+
+  <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-atomic="false">
+    <div class="chat-bubble bot">
+      <p>In your own words, what is the main problem today?</p>
+    </div>
+  </div>
+
+  <div class="chat-controls">
+    <label class="sr-only" for="assistant_input">Your answer</label>
+    <textarea id="assistant_input" rows="3" maxlength="2000"
+      placeholder="Type your answer here…"></textarea>
+    <div class="chat-buttons">
+      <button class="btn btn-primary" id="send-answer" type="button">Send</button>
+      <button class="btn btn-outline" id="repeat-question" type="button">Repeat question</button>
+      <button class="btn btn-outline" id="dont-know" type="button">I don't know</button>
+      <button class="btn btn-outline" id="voice-toggle" type="button">🎙 Speak</button>
+      <button class="btn btn-danger-outline" id="getting-worse" type="button">⚠ My condition is getting worse</button>
+      <button class="btn btn-outline" id="call-staff" type="button">🙋 Call staff</button>
+    </div>
+  </div>
+
+  <div class="guided-buttons" role="group" aria-label="Common symptoms">
+    <button class="chip" data-symptom="fever" type="button">Fever</button>
+    <button class="chip" data-symptom="cough" type="button">Cough</button>
+    <button class="chip" data-symptom="chest pain" type="button">Chest pain</button>
+    <button class="chip" data-symptom="breathlessness" type="button">Breathlessness</button>
+    <button class="chip" data-symptom="vomiting" type="button">Vomiting</button>
+    <button class="chip" data-symptom="headache" type="button">Headache</button>
+    <button class="chip" data-symptom="abdominal pain" type="button">Abdominal pain</button>
+    <button class="chip" data-symptom="injury" type="button">Injury</button>
+  </div>
+
+  <form id="assess-form" method="post" action="{{ url_for('patient.assess') }}" hidden>
+    <input type="hidden" name="assistant_notes" id="assistant_notes">
+  </form>
+
+  <div class="form-actions">
+    <button id="finish-btn" class="btn btn-primary btn-xl" type="button">Finish &amp; get result ▶</button>
+  </div>
+</section>
+
+<div id="qg-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="qg-title">
+  <div class="modal-inner">
+    <h2 id="qg-title">⚠ My condition is getting worse</h2>
+    <p>Tell us what changed. Staff will be alerted immediately for concerning changes.</p>
+    <form id="qg-form">
+      <label>What changed?
+        <textarea name="reported_change" rows="2" maxlength="2000"></textarea>
+      </label>
+      <label>Any new symptoms?
+        <textarea name="new_symptoms" rows="2" maxlength="2000"></textarea>
+      </label>
+      <label>How do you feel now?
+        <select name="severity">
+          <option value="worse">Worse</option>
+          <option value="same">About the same</option>
+          <option value="better">Better</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Send to staff now</button>
+        <button type="button" class="btn btn-outline" id="qg-cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="qg-result" class="muted" aria-live="polite"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/kiosk.js') }}"></script>
+{% endblock %}
