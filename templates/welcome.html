@@ -11,13 +11,60 @@
     <h2>Smart Emergency Assistance Kiosk</h2>
     <p class="muted">Every Second Matters</p>
 
-    <div class="emergency-sos">
-      <button type="button" class="sos-button"
-        onclick="alert('Please contact hospital staff directly. Digital SOS is not connected yet.')">
+    
+<div class="emergency-sos">
+
+    <button type="button"
+            class="sos-button"
+            id="sos-button"
+            onclick="sendSOS()">
         🚨 EMERGENCY SOS
-      </button>
-      <p>For immediate help, contact hospital staff.</p>
-    </div>
+    </button>
+
+    <p id="sos-status" role="status">
+        For immediate help, contact hospital staff.
+    </p>
+
+</div>
+
+<script>
+async function sendSOS() {
+    const button = document.getElementById("sos-button");
+    const status = document.getElementById("sos-status");
+
+    button.disabled = true;
+    button.textContent = "Sending SOS...";
+
+    try {
+        const response = await fetch(
+            "{{ url_for('patient.emergency_sos') }}",
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error("SOS failed");
+        }
+
+        button.textContent = "✓ SOS REQUEST RECORDED";
+
+        status.textContent =
+            "Request recorded in the staff dashboard. " +
+            "Please also contact nearby hospital staff. " +
+            "Staff acknowledgement is not yet confirmed.";
+
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "🚨 EMERGENCY SOS";
+
+        status.textContent =
+            "SOS could not be confirmed. " +
+            "Contact hospital staff directly.";
+    }
+}
+</script>
+
 
     <div class="emergency-grid">
 

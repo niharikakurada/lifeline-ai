@@ -19,6 +19,65 @@ patient_bp = Blueprint("patient", __name__)
 def welcome():
     return render_template("welcome.html", hospital_name=Config.HOSPITAL_NAME)
 
+# ---------- EMERGENCY SOS ----------
+@patient_bp.route("/emergency-sos", methods=["POST"])
+def emergency_sos():
+    visit_id = str(uuid.uuid4())
+    timestamp = now_iso()
+
+    try:
+        with transaction() as conn:
+            conn.execute(
+                """
+                INSERT INTO visits (
+                    visit_id, main_complaint,
+                    created_at, route, is_demo
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    visit_id,
+                    "Emergency SOS request",
+                    timestamp,
+                    "EMERGENCY",
+                    1
+                )
+            )
+
+            conn.execute(
+                """
+                INSERT INTO alerts (
+                    visit_id, severity, title,
+                    reasons, status, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    visit_id,
+                    "EMERGENCY",
+                    "SOS - Immediate assistance requested",
+                    json.dumps([
+                        "Emergency kiosk SOS activated",
+                        "Staff assessment required"
+                    ]),
+                    "OPEN",
+                    timestamp
+                )
+            )
+
+        return jsonify({
+            "success": True,
+            "visit_id": visit_id
+        })
+
+    except Exception:
+        return jsonify({
+            "success": False,
+            "message": "Unable to send SOS request"
+        }), 500
+
+
+
 
 # ---------- AVATAR (live voice) ----------
 @patient_bp.route("/avatar")
