@@ -269,14 +269,9 @@ def result():
     if not decision or not visit_id:
         return redirect(url_for("patient.welcome"))
 
-    token = None
-    if decision["route"] == "ROUTINE":
-        token = token_service.generate_token(
-            visit_id=visit_id,
-            queue_category="OPD",
-            department=decision.get("recommended_dept"),
-        )
-        session["last_token"] = token
+# Routine patients must not receive kiosk tokens.
+    token = None 
+    session.pop("last_token", None)
 
     return render_template(
         "assessment_result.html",
