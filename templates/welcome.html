@@ -75,12 +75,14 @@ async function sendSOS() {
         <p>Report your symptoms</p>
       </a>
 
-      <button class="emergency-card" type="button"
-        onclick="alert('Attendant mode is under development.')">
-        <span class="emergency-icon">👥</span>
-        <h3>Attendant Mode</h3>
-        <p>Assist a patient</p>
-      </button>
+     
+<a class="emergency-card"
+   href="{{ url_for('patient.patient_form', mode='attendant') }}">
+    <span class="emergency-icon">👥</span>
+    <h3>Attendant Mode</h3>
+    <p>Assist a patient</p>
+</a>
+
 
       <button class="emergency-card" type="button"
         onclick="alert('Hospital navigation is under development.')">

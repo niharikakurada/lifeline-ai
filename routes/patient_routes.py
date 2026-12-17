@@ -199,13 +199,23 @@ def _safe_age(v):
 
 
 # ---------- MANUAL FORM PATH ----------
+
 @patient_bp.route("/patient/new", methods=["GET", "POST"])
 def patient_form():
     if request.method == "GET":
-        return render_template("patient_form.html")
+        mode = request.args.get("mode", "patient")
+
+        if mode not in ("patient", "attendant"):
+            mode = "patient"
+
+        return render_template(
+            "patient_form.html",
+            mode=mode
+        )
 
     payload = request.form.to_dict()
     visit_id = str(uuid.uuid4())
+
 
     with transaction() as conn:
         conn.execute(
@@ -328,8 +338,8 @@ def result():
     if not decision or not visit_id:
         return redirect(url_for("patient.welcome"))
 
-# Routine patients must not receive kiosk tokens.
-    token = None 
+    # Routine patients must not receive kiosk tokens.
+    token = None
     session.pop("last_token", None)
 
     return render_template(
