@@ -800,3 +800,84 @@ body.vk-open {
 body.vk-open .vk-toggle {
   bottom: 360px;
 }
+
+/* LIFE-LINE AI 2.0 — Emergency Kiosk */
+
+.emergency-sos {
+    margin: 24px auto;
+    padding: 20px;
+    background: #fff1f2;
+    border: 2px solid #dc2626;
+    border-radius: 16px;
+    color: #991b1b;
+}
+
+.sos-button {
+    width: 100%;
+    padding: 24px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 28px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.sos-button:hover {
+    background: #b91c1c;
+}
+
+.emergency-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.emergency-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: #ffffff;
+    border: 2px solid #dbeafe;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #1e3a5f;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.emergency-card:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+    transform: translateY(-2px);
+}
+
+.emergency-icon {
+    font-size: 40px;
+}
+
+.emergency-card h3 {
+    margin: 12px 0 6px;
+    font-size: 22px;
+}
+
+.emergency-card p {
+    margin: 0;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .emergency-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sos-button {
+        font-size: 22px;
+    }
+}

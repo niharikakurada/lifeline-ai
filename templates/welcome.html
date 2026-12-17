@@ -1,115 +1,67 @@
+
 {% extends "base.html" %}
-{% block title %}Welcome — LIFE-LINE AI{% endblock %}
+{% block title %}Emergency Kiosk — LIFE-LINE AI{% endblock %}
 {% block body_class %}welcome{% endblock %}
 
 {% block content %}
 <section class="welcome-wrap">
+  <div class="welcome-screen">
 
-    {% if not lang_chosen %}
-  <!-- ========== STEP 1: LANGUAGE SELECTION (before anything else) ========== -->
-  <div id="screen-language" class="welcome-screen">
-    <div class="avatar avatar-large" aria-hidden="true">
-      <div class="avatar-face">
-        <div class="avatar-eye left"></div>
-        <div class="avatar-eye right"></div>
-        <div class="avatar-mouth"></div>
-      </div>
-    </div>
-    <h1 class="welcome-title">{{ t('welcome_title') }}</h1>
-    <h2 class="lang-title">{{ t('language_title') }}</h2>
-    <p class="lang-sub muted">{{ t('language_sub') }}</p>
+    <h1 class="welcome-title">LIFE-LINE AI</h1>
+    <h2>Smart Emergency Assistance Kiosk</h2>
+    <p class="muted">Every Second Matters</p>
 
-    <div class="lang-grid" role="group" aria-label="Language selection">
-      <a class="lang-btn" href="{{ url_for('set_language', lang='hi') }}">
-        <span class="lang-letter" aria-hidden="true">अ</span>
-        <span class="lang-name">हिन्दी</span>
-        <span class="lang-english">Hindi</span>
-      </a>
-      <a class="lang-btn" href="{{ url_for('set_language', lang='te') }}">
-        <span class="lang-letter" aria-hidden="true">అ</span>
-        <span class="lang-name">తెలుగు</span>
-        <span class="lang-english">Telugu</span>
-      </a>
-      <a class="lang-btn" href="{{ url_for('set_language', lang='en') }}">
-        <span class="lang-letter" aria-hidden="true">A</span>
-        <span class="lang-name">English</span>
-        <span class="lang-english">English</span>
-      </a>
+    <div class="emergency-sos">
+      <button type="button" class="sos-button"
+        onclick="alert('Please contact hospital staff directly. Digital SOS is not connected yet.')">
+        🚨 EMERGENCY SOS
+      </button>
+      <p>For immediate help, contact hospital staff.</p>
     </div>
 
-    <p class="lang-note muted small">
-      Select a language to continue / भाषा चुनें / భాషను ఎంచుకోండి
+    <div class="emergency-grid">
+
+      <a class="emergency-card"
+         href="{{ url_for('patient.patient_form') }}">
+        <span class="emergency-icon">👤</span>
+        <h3>Patient Mode</h3>
+        <p>Report your symptoms</p>
+      </a>
+
+      <button class="emergency-card" type="button"
+        onclick="alert('Attendant mode is under development.')">
+        <span class="emergency-icon">👥</span>
+        <h3>Attendant Mode</h3>
+        <p>Assist a patient</p>
+      </button>
+
+      <button class="emergency-card" type="button"
+        onclick="alert('Hospital navigation is under development.')">
+        <span class="emergency-icon">📍</span>
+        <h3>Hospital Navigation</h3>
+        <p>Find departments and rooms</p>
+      </button>
+
+      <a class="emergency-card"
+         href="{{ url_for('change_language') }}">
+        <span class="emergency-icon">🌐</span>
+        <h3>Select Language</h3>
+        <p>English | हिन्दी | తెలుగు</p>
+      </a>
+
+    </div>
+
+    <div class="notice-card">
+      <strong>Emergency Assistance Kiosk</strong>
+      <p>For routine appointments, visit the regular OPD
+      registration counter. If unsure about urgency,
+      contact hospital staff.</p>
+    </div>
+
+    <p class="muted small">
+      Hackathon prototype — not a clinical diagnostic system.
     </p>
+
   </div>
-
-  {% else %}
-  <!-- ========== STEP 2: WELCOME MESSAGE (in chosen language) ========== -->
-  <div id="screen-welcome" class="welcome-screen">
-    <div class="avatar avatar-large" aria-hidden="true">
-      <div class="avatar-face">
-        <div class="avatar-eye left"></div>
-        <div class="avatar-eye right"></div>
-        <div class="avatar-mouth"></div>
-      </div>
-    </div>
-
-    <h1 class="welcome-title">{{ t('welcome_title') }}</h1>
-    <p class="welcome-lede">
-      {{ t('welcome_lede') }}
-      <strong>{{ t('footer_notice') if false else '' }}</strong>
-    </p>
-
-    <div class="notice-card" role="note">
-      {{ t('welcome_notice') }}
-    </div>
-
-    <div class="welcome-actions">
-      <button class="btn btn-primary btn-xl" id="to-mode" type="button">
-        {{ t('get_started') }} ▶
-      </button>
-      <button class="btn btn-secondary btn-xl" id="voice-assist" type="button">
-        🔊 {{ t('voice_assistance') }}
-      </button>
-      <button class="btn btn-outline btn-xl" id="staff-assist" type="button">
-        🙋 {{ t('call_staff') }}
-      </button>
-    </div>
-    <p class="muted small">{{ t('voice_help') }}</p>
-  </div>
-
-  <!-- ========== STEP 3: INTERACTION MODE ========== -->
-  <div id="screen-mode" class="welcome-screen" hidden>
-    <h2 class="lang-title">{{ t('get_started') }}</h2>
-    <div class="mode-grid" role="group" aria-label="Interaction mode">
-      <button class="mode-btn" data-mode="avatar" type="button">
-        <div class="avatar-mini" aria-hidden="true">
-          <div class="avatar-face">
-            <div class="avatar-eye left"></div>
-            <div class="avatar-eye right"></div>
-            <div class="avatar-mouth"></div>
-          </div>
-        </div>
-        <span class="mode-title">🎙 {{ t('voice_assistance') }}</span>
-        <span class="mode-desc">{{ t('assistant_sub') }}</span>
-      </button>
-      <button class="mode-btn" data-mode="manual" type="button">
-        <div class="mode-icon" aria-hidden="true">⌨️</div>
-        <span class="mode-title">✍ {{ t('send_btn') }}</span>
-        <span class="mode-desc">{{ t('assistant_sub') }}</span>
-      </button>
-    </div>
-    <div class="welcome-actions">
-      <a class="btn btn-outline btn-xl" href="{{ url_for('change_language') }}">
-        ← {{ t('change_language') }}
-      </a>
-    </div>
-  </div>
-  {% endif %}
-
 </section>
-{% endblock %}
-
-{% block scripts %}
-<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
-<script src="{{ url_for('static', filename='js/kiosk.js') }}"></script>
 {% endblock %}
