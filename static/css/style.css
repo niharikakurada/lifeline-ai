@@ -943,3 +943,94 @@ body.vk-open .vk-toggle {
 .communication-warning[hidden] {
     display: none !important;
 }
+
+/* Staff Assistance Screen */
+
+.staff-assistance-card {
+    text-align: center;
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 35px;
+}
+
+.assistance-icon {
+    font-size: 70px;
+    margin-bottom: 15px;
+}
+
+.staff-assistance-card h1 {
+    color: #b91c1c;
+    font-size: 32px;
+}
+
+.assistance-notice {
+    background: #fff1f2;
+    border: 2px solid #ef4444;
+    border-radius: 14px;
+    padding: 24px;
+    margin: 25px 0;
+    color: #991b1b;
+}
+
+.assistance-notice h2 {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.staff-assistance-card .btn {
+    margin: 20px 0;
+}
+
+/* Attendant Details on Staff Dashboard */
+.attendant-alert-details {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 12px 0;
+}
+.attendant-alert-details p {
+    margin: 6px 0;
+    font-size: 15px;
+}
+.communication-alert {
+    background: #fff1f2;
+    border-left: 4px solid #dc2626;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* Alert Acknowledgement Status */
+
+.alert-acknowledged {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.alert-open {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ack-btn:disabled {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+    cursor: not-allowed;
+    opacity: 1;
+}

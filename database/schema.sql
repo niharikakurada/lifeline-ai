@@ -14,9 +14,16 @@ CREATE TABLE IF NOT EXISTS visits (
     triage_level        TEXT,
     recommended_dept    TEXT,
     data_quality_flags  TEXT,
+  
     reasons             TEXT,
-    is_demo             INTEGER DEFAULT 0
+    is_demo             INTEGER DEFAULT 0,
+    reporter_mode       TEXT NOT NULL DEFAULT 'patient',
+    attendant_name      TEXT,
+    attendant_relationship TEXT,
+    attendant_phone     TEXT,
+    cannot_communicate  INTEGER NOT NULL DEFAULT 0
 );
+
 
 CREATE TABLE IF NOT EXISTS vitals (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,

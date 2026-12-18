@@ -44,10 +44,25 @@ def logout():
 @login_required
 def dashboard():
     with get_conn() as conn:
+        
         alerts = [dict(r) for r in conn.execute(
-            "SELECT * FROM alerts WHERE status IN ('OPEN','ACK') "
-            "ORDER BY CASE severity WHEN 'EMERGENCY' THEN 0 ELSE 1 END, alert_id DESC LIMIT 100"
+            """
+            SELECT a.*,
+                   v.patient_name,
+                   v.reporter_mode,
+                   v.attendant_name,
+                   v.attendant_relationship,
+                   v.cannot_communicate
+            FROM alerts a
+            LEFT JOIN visits v ON a.visit_id = v.visit_id
+            WHERE a.status IN ('OPEN', 'ACK')
+            ORDER BY CASE a.severity
+                WHEN 'EMERGENCY' THEN 0 ELSE 1 END,
+                a.alert_id DESC
+            LIMIT 100
+            """
         ).fetchall()]
+
         tokens = [dict(r) for r in conn.execute(
             "SELECT * FROM tokens WHERE status = 'WAITING' ORDER BY token_id ASC LIMIT 200"
         ).fetchall()]
@@ -64,10 +79,25 @@ def dashboard():
 @login_required
 def api_feed():
     with get_conn() as conn:
+        
         alerts = [dict(r) for r in conn.execute(
-            "SELECT * FROM alerts WHERE status IN ('OPEN','ACK') "
-            "ORDER BY alert_id DESC LIMIT 100"
+            """
+            SELECT a.*,
+                   v.patient_name,
+                   v.reporter_mode,
+                   v.attendant_name,
+                   v.attendant_relationship,
+                   v.cannot_communicate
+            FROM alerts a
+            LEFT JOIN visits v ON a.visit_id = v.visit_id
+            WHERE a.status IN ('OPEN', 'ACK')
+            ORDER BY CASE a.severity
+                WHEN 'EMERGENCY' THEN 0 ELSE 1 END,
+                a.alert_id DESC
+            LIMIT 100
+            """
         ).fetchall()]
+
         tokens = [dict(r) for r in conn.execute(
             "SELECT * FROM tokens WHERE status = 'WAITING' ORDER BY token_id ASC LIMIT 200"
         ).fetchall()]

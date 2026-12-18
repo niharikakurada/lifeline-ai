@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Staff Assistance — LIFE-LINE AI
+{% endblock %}
+
+{% block content %}
+
+<section class="card staff-assistance-card">
+
+    <div class="assistance-icon">🚨</div>
+
+    <h1>Staff Assistance Required</h1>
+
+    <p>
+        Your assistance request has been recorded
+        in the kiosk system.
+    </p>
+
+    <div class="assistance-notice">
+        <h2>Please contact nearby hospital staff now.</h2>
+
+        <p>
+            Do not wait at the kiosk for a response.
+            A staff member needs to assess the patient directly.
+        </p>
+    </div>
+
+    <p class="muted">
+        Staff acknowledgement has not yet been confirmed.
+        No further AI questionnaire is required.
+    </p>
+
+    <a href="{{ url_for('patient.start_over') }}"
+       class="btn btn-primary btn-xl">
+        Return to Home
+    </a>
+
+    <p class="muted small">
+        LIFE-LINE AI — Demonstration Prototype
+    </p>
+
+</section>
+
+{% endblock %}

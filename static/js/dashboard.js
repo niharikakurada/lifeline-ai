@@ -41,14 +41,71 @@
       const p = document.createElement("p");
       p.innerHTML = '<strong>Visit:</strong> <code></code>';
       p.querySelector("code").textContent = a.visit_id;
+      
+      function addDetail(parent, label, value) {
+        const line = document.createElement("p");
+        const bold = document.createElement("strong");
+        bold.textContent = label + ": ";
+        line.appendChild(bold);
+        line.appendChild(
+          document.createTextNode(value || "Not provided")
+        );
+        parent.appendChild(line);
+      }
+
+      const details = document.createElement("div");
+
+      if (a.patient_name) {
+        addDetail(details, "Patient", a.patient_name);
+      }
+
+      if (a.reporter_mode === "attendant") {
+        const attendant = document.createElement("div");
+        attendant.className = "attendant-alert-details";
+
+        addDetail(attendant, "Mode", "Attendant Mode");
+        addDetail(attendant, "Attendant", a.attendant_name);
+        addDetail(attendant, "Relationship", a.attendant_relationship);
+
+        if (Number(a.cannot_communicate) === 1) {
+          const warning = document.createElement("div");
+          warning.className = "communication-alert";
+          warning.textContent =
+            "Patient reported unable to communicate. Direct staff assessment required.";
+          attendant.appendChild(warning);
+        }
+
+        details.appendChild(attendant);
+      }
+
+      const alertStatus = document.createElement("div");
+      alertStatus.className =
+        a.status === "ACK" ? "alert-acknowledged" : "alert-open";
+
+      alertStatus.textContent =
+        a.status === "ACK"
+          ? "✓ Acknowledged — Assessment pending"
+          : "Awaiting staff acknowledgement";
 
       const actions = document.createElement("div");
       actions.className = "row-actions";
+      
       actions.innerHTML =
-        `<button class="btn btn-sm btn-outline ack-btn" data-id="${a.alert_id}">Acknowledge</button>
-         <button class="btn btn-sm btn-primary resolve-btn" data-id="${a.alert_id}">Resolve…</button>`;
+        `<button class="btn btn-sm btn-outline ack-btn"
+          data-id="${a.alert_id}"
+          ${a.status === "ACK" ? "disabled" : ""}>
+          ${a.status === "ACK" ? "✓ Acknowledged" : "Acknowledge"}
+         </button>
+         <button class="btn btn-sm btn-primary resolve-btn"
+          data-id="${a.alert_id}">Resolve…</button>`;
 
-      art.appendChild(head); art.appendChild(p); art.appendChild(actions);
+
+
+      art.appendChild(head);
+      art.appendChild(p);
+      art.appendChild(details);
+      art.appendChild(alertStatus);
+      art.appendChild(actions);
       el.appendChild(art);
     }
   }
@@ -110,9 +167,34 @@
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     if (!(t instanceof HTMLElement)) return;
+    
     if (t.classList.contains("ack-btn")) {
-      await fetch("/staff/alert/" + t.dataset.id + "/ack", { method: "POST" });
-      tick();
+      t.disabled = true;
+
+      try {
+        const response = await fetch(
+          "/staff/alert/" + t.dataset.id + "/ack",
+          { method: "POST", credentials: "same-origin" }
+        );
+
+        if (!response.ok) {
+          throw new Error("Acknowledgement failed");
+        }
+
+        const result = await response.json();
+
+        if (!result.ok) {
+          throw new Error("Acknowledgement not confirmed");
+        }
+
+        t.textContent = "✓ Acknowledged";
+        await tick();
+
+      } catch (error) {
+        t.disabled = false;
+        alert("Unable to acknowledge alert. Please try again.");
+      }
+
     } else if (t.classList.contains("resolve-btn")) {
       const notes = prompt("Outcome / notes (optional):") || "";
       const fd = new FormData(); fd.append("notes", notes); fd.append("outcome", "resolved");

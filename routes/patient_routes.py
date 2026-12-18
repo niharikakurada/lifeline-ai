@@ -198,6 +198,9 @@ def _safe_age(v):
         return None
 
 
+
+
+
 # ---------- MANUAL FORM PATH ----------
 
 @patient_bp.route("/patient/new", methods=["GET", "POST"])
@@ -216,17 +219,46 @@ def patient_form():
     payload = request.form.to_dict()
     visit_id = str(uuid.uuid4())
 
+    reporter_mode = payload.get("reporter_mode", "patient")
+
+    if reporter_mode not in ("patient", "attendant"):
+        reporter_mode = "patient"
+
+    is_attendant = reporter_mode == "attendant"
+
+    attendant_name = (
+        payload.get("attendant_name", "").strip()[:100]
+        if is_attendant else None
+    )
+
+    attendant_relationship = (
+        payload.get("attendant_relationship", "").strip()[:50]
+        if is_attendant else None
+    )
+
+    attendant_phone = (
+        payload.get("attendant_phone", "").strip()[:15]
+        if is_attendant else None
+    )
+
+    cannot_communicate = int(
+        is_attendant
+        and payload.get("cannot_communicate") == "1"
+    )
 
     with transaction() as conn:
+
         conn.execute(
-            "INSERT INTO visits (visit_id, patient_name, patient_age, patient_sex, "
-            "patient_type, main_complaint, medical_history, medications, "
-            "created_at, route, is_demo) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO visits (visit_id, patient_name, patient_age, "
+            "patient_sex, patient_type, main_complaint, medical_history, "
+            "medications, created_at, route, is_demo, reporter_mode, "
+            "attendant_name, attendant_relationship, attendant_phone, "
+            "cannot_communicate) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 visit_id,
                 payload.get("patient_name", ""),
-                payload.get("patient_age") or None,
+                _safe_age(payload.get("patient_age")),
                 payload.get("patient_sex", ""),
                 payload.get("patient_type", "new"),
                 payload.get("main_complaint", ""),
@@ -235,8 +267,14 @@ def patient_form():
                 now_iso(),
                 "PENDING",
                 1 if Config.DEMO_MODE else 0,
+                reporter_mode,
+                attendant_name,
+                attendant_relationship,
+                attendant_phone,
+                cannot_communicate,
             ),
         )
+
         conn.execute(
             "INSERT INTO vitals (visit_id, systolic_bp, diastolic_bp, pulse, "
             "temperature_c, respiratory_rate, spo2, recorded_at) "
@@ -252,10 +290,51 @@ def patient_form():
                 now_iso(),
             ),
         )
+    
+        if cannot_communicate:
+            reasons = [
+                "Attendant reports patient cannot communicate.",
+                "Direct staff assessment requested."
+            ]
+
+            conn.execute(
+                "UPDATE visits SET route = ?, reasons = ? "
+                "WHERE visit_id = ?",
+                (
+                    "UNCERTAIN",
+                    json.dumps(reasons),
+                    visit_id,
+                ),
+            )
+
+            conn.execute(
+                "INSERT INTO alerts "
+                "(visit_id, severity, title, reasons, status, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    visit_id,
+                    "UNCERTAIN",
+                    "Attendant Mode - Staff assistance required",
+                    json.dumps(reasons),
+                    "OPEN",
+                    now_iso(),
+                ),
+            )
+
 
     session["visit_id"] = visit_id
+    session.pop("last_decision", None)
+    session.pop("last_token", None)
+
+    
     log_event("patient.registered", visit_id)
+
+    if cannot_communicate:
+        return render_template("staff_assistance.html")
+
     return redirect(url_for("patient.assistant"))
+
+
 
 
 @patient_bp.route("/assistant")

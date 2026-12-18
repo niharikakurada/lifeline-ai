@@ -23,6 +23,34 @@
               <time class="muted small">{{ a.created_at|prettytime }}</time>
             </header>
             <p><strong>Visit:</strong> <code>{{ a.visit_id }}</code></p>
+
+{% if a.patient_name %}
+  <p><strong>Patient:</strong> {{ a.patient_name }}</p>
+{% endif %}
+
+{% if a.reporter_mode == "attendant" %}
+  <div class="attendant-alert-details">
+
+    <p><strong>Mode:</strong> Attendant Mode</p>
+
+    <p><strong>Attendant:</strong>
+      {{ a.attendant_name or "Not provided" }}
+    </p>
+
+    <p><strong>Relationship:</strong>
+      {{ a.attendant_relationship or "Not provided" }}
+    </p>
+
+    {% if a.cannot_communicate %}
+      <div class="communication-alert">
+        Patient reported unable to communicate.
+        Direct staff assessment required.
+      </div>
+    {% endif %}
+
+  </div>
+{% endif %}
+
             <div class="row-actions">
               <button class="btn btn-sm btn-outline ack-btn" data-id="{{ a.alert_id }}">Acknowledge</button>
               <button class="btn btn-sm btn-primary resolve-btn" data-id="{{ a.alert_id }}">Resolve…</button>

@@ -40,11 +40,44 @@ def transaction():
         conn.close()
 
 
+
+def migrate_db():
+    """Add missing columns while preserving existing records."""
+
+    new_columns = {
+        "reporter_mode": "TEXT NOT NULL DEFAULT 'patient'",
+        "attendant_name": "TEXT",
+        "attendant_relationship": "TEXT",
+        "attendant_phone": "TEXT",
+        "cannot_communicate": "INTEGER NOT NULL DEFAULT 0",
+    }
+
+    with transaction() as conn:
+        existing_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(visits)"
+            ).fetchall()
+        }
+
+        for column, definition in new_columns.items():
+            if column not in existing_columns:
+                conn.execute(
+                    f"ALTER TABLE visits ADD COLUMN "
+                    f"{column} {definition}"
+                )
+                print(f"[Migration] Added column: {column}")
+
+
 def init_db(schema_path: str = None):
     schema_path = schema_path or Config.SCHEMA_PATH
     sql = Path(schema_path).read_text(encoding="utf-8")
+
     with get_conn() as conn:
         conn.executescript(sql)
+
+    migrate_db()
+
 
 
 def now_iso() -> str:
