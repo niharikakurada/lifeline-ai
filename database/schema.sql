@@ -21,8 +21,9 @@ CREATE TABLE IF NOT EXISTS visits (
     attendant_name      TEXT,
     attendant_relationship TEXT,
     attendant_phone     TEXT,
-    cannot_communicate  INTEGER NOT NULL DEFAULT 0
-);
+cannot_communicate    INTEGER NOT NULL DEFAULT 0,
+concern_category_id   TEXT,
+concern_category_name TEXT);
 
 
 CREATE TABLE IF NOT EXISTS vitals (
@@ -61,6 +62,9 @@ CREATE TABLE IF NOT EXISTS tokens (
     visit_id            TEXT NOT NULL,
     queue_category      TEXT NOT NULL,
     department          TEXT,
+    assigned_doctor     TEXT,
+room_number         TEXT,
+floor_number        TEXT,
     status              TEXT NOT NULL DEFAULT 'WAITING',
     created_at          TEXT NOT NULL,
     FOREIGN KEY (visit_id) REFERENCES visits(visit_id)

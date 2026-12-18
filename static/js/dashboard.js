@@ -54,6 +54,13 @@
       }
 
       const details = document.createElement("div");
+      if (a.concern_category_name) {
+    addDetail(
+        details,
+        "Reported Concern",
+        a.concern_category_name
+    );
+}
 
       if (a.patient_name) {
         addDetail(details, "Patient", a.patient_name);
@@ -100,7 +107,14 @@
           data-id="${a.alert_id}">Resolve…</button>`;
 
 
-
+            if (a.status === "ACK") {
+        const issueBtn = document.createElement("button");
+        issueBtn.className =
+          "btn btn-sm btn-primary emergency-token-btn";
+        issueBtn.dataset.id = a.alert_id;
+        issueBtn.textContent = "Assign Emergency Token";
+        actions.appendChild(issueBtn);
+      }
       art.appendChild(head);
       art.appendChild(p);
       art.appendChild(details);
@@ -168,7 +182,63 @@
     const t = ev.target;
     if (!(t instanceof HTMLElement)) return;
     
-    if (t.classList.contains("ack-btn")) {
+    
+    if (t.classList.contains("emergency-token-btn")) {
+
+      if (!confirm(
+        "Confirm that staff have reviewed this demo case " +
+        "and approved emergency assignment. " +
+        "Care must not wait for a token."
+      )) return;
+
+      const doctor = prompt("Assigned demo doctor:", "Dr. Demo");
+      if (!doctor) return;
+
+      const department = prompt("Department:", "Emergency Medicine");
+      if (!department) return;
+
+      const room = prompt("Room number:", "101");
+      if (!room) return;
+
+      const floor = prompt("Floor:", "Ground Floor");
+      if (!floor) return;
+
+      const fd = new FormData();
+
+      fd.append("confirmed", "1");
+      fd.append("doctor", doctor);
+      fd.append("department", department);
+      fd.append("room", room);
+      fd.append("floor", floor);
+
+      t.disabled = true;
+
+      try {
+        const response = await fetch(
+          "/staff/alert/" + t.dataset.id + "/emergency-token",
+          {
+            method: "POST",
+            credentials: "same-origin",
+            body: fd
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "Token failed");
+        }
+
+        alert("Emergency token: " + data.token_number);
+        window.location.href = data.receipt_url;
+
+      } catch (error) {
+        alert(error.message);
+        t.disabled = false;
+      }
+
+    } else if (t.classList.contains("ack-btn")) {
+
       t.disabled = true;
 
       try {

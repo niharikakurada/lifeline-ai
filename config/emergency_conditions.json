@@ -1,0 +1,66 @@
+
+
+{
+  "version": "1.0.0-demo",
+  "status": "UNVALIDATED",
+  "clinical_validation": false,
+  "purpose": "Emergency assistance reference catalogue",
+  "automatic_diagnosis": false,
+  "automatic_department_assignment": false,
+  "categories": [
+    {
+      "id": "EC001",
+      "category": "Cardiac concerns",
+      "display_name": "Chest discomfort",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC002",
+      "category": "Respiratory concerns",
+      "display_name": "Breathing difficulty",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC003",
+      "category": "Neurological concerns",
+      "display_name": "Changes in consciousness",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC004",
+      "category": "Trauma",
+      "display_name": "Injury or accident",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC005",
+      "category": "Allergic concerns",
+      "display_name": "Suspected allergic reaction",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC006",
+      "category": "Abdominal concerns",
+      "display_name": "Abdominal discomfort",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC007",
+      "category": "Pregnancy-related concerns",
+      "display_name": "Pregnancy-related assistance",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC008",
+      "category": "Pediatric concerns",
+      "display_name": "Child requiring assistance",
+      "staff_review_required": true
+    },
+    {
+      "id": "EC009",
+      "category": "Other or uncertain",
+      "display_name": "Other medical concern",
+      "staff_review_required": true
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from flask import (
 from config import Config
 from database.db import transaction, get_conn, now_iso, log_event
 from triage import assessment_service
+from triage.emergency_catalogue import get_categories, get_category_by_id
 from ml import model_service
 from tokens import token_service
 from queue_guardian import reassessment_service
@@ -265,11 +266,30 @@ def patient_form():
 
         return render_template(
             "patient_form.html",
-            mode=mode
+            mode=mode,
+            concern_categories=get_categories()
         )
 
     payload = request.form.to_dict()
     visit_id = str(uuid.uuid4())
+    concern_category_id = payload.get(
+        "concern_category", ""
+    ).strip()
+
+    selected_category = (
+        get_category_by_id(concern_category_id)
+        if concern_category_id else None
+    )
+
+    concern_category_id = (
+        selected_category["id"]
+        if selected_category else None
+    )
+
+    concern_category_name = (
+        selected_category["display_name"]
+        if selected_category else None
+    )
 
     reporter_mode = payload.get("reporter_mode", "patient")
 
@@ -305,8 +325,9 @@ def patient_form():
             "patient_sex, patient_type, main_complaint, medical_history, "
             "medications, created_at, route, is_demo, reporter_mode, "
             "attendant_name, attendant_relationship, attendant_phone, "
-            "cannot_communicate) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       "cannot_communicate, concern_category_id, "
+            "concern_category_name) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 visit_id,
                 payload.get("patient_name", ""),
@@ -322,8 +343,10 @@ def patient_form():
                 reporter_mode,
                 attendant_name,
                 attendant_relationship,
-                attendant_phone,
+                 attendant_phone,
                 cannot_communicate,
+                concern_category_id,
+                concern_category_name,
             ),
         )
 

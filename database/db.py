@@ -50,6 +50,8 @@ def migrate_db():
         "attendant_relationship": "TEXT",
         "attendant_phone": "TEXT",
         "cannot_communicate": "INTEGER NOT NULL DEFAULT 0",
+        "concern_category_id": "TEXT",
+        "concern_category_name": "TEXT",
     }
 
     with transaction() as conn:
@@ -67,7 +69,22 @@ def migrate_db():
                     f"{column} {definition}"
                 )
                 print(f"[Migration] Added column: {column}")
+                token_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(tokens)"
+            ).fetchall()
+        }
 
+        for column in (
+            "assigned_doctor",
+            "room_number",
+            "floor_number",
+        ):
+            if column not in token_columns:
+                conn.execute(
+                    f"ALTER TABLE tokens ADD COLUMN {column} TEXT"
+                )
 
 def init_db(schema_path: str = None):
     schema_path = schema_path or Config.SCHEMA_PATH

@@ -54,8 +54,8 @@
       <legend>Attendant Information</legend>
 
       <p class="muted small">
-        Optional information for the demonstration.
-        Attendant details are not saved yet.
+     Optional information for the demonstration.
+Use fictional details only.
       </p>
 
       <label>Attendant Name
@@ -157,6 +157,34 @@
     <fieldset>
 
       <legend>{{ t('complaint_legend') }}</legend>
+
+<label>Reported Medical Concern
+
+  <select name="concern_category"
+          id="concern-category">
+
+    <option value="">
+      Select medical concern (optional)
+    </option>
+
+    {% for category in concern_categories %}
+
+      <option value="{{ category.id }}">
+        {{ category.display_name }}
+      </option>
+
+    {% endfor %}
+
+  </select>
+
+</label>
+
+<p class="muted small">
+  This selection records the reported concern.
+  It does not provide a diagnosis or determine urgency.
+  Contact hospital staff directly for assistance.
+</p>
+
 
       <label>
         {% if mode == "attendant" %}
