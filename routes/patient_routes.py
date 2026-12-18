@@ -14,6 +14,58 @@ from queue_guardian import reassessment_service
 
 patient_bp = Blueprint("patient", __name__)
 
+# ---------- BACKEND SAFETY GUARD ----------
+
+@patient_bp.before_request
+def enforce_staff_assessment():
+
+    protected_endpoints = {
+        "patient.assistant",
+        "patient.assess",
+        "patient.result",
+        "patient.reassess",
+        "patient.avatar_chat",
+        "patient.avatar_submit",
+    }
+
+    if request.endpoint not in protected_endpoints:
+        return None
+
+    visit_id = session.get("visit_id")
+
+    if not visit_id:
+        return None
+
+    with get_conn() as conn:
+        visit = conn.execute(
+            "SELECT cannot_communicate FROM visits "
+            "WHERE visit_id = ?",
+            (visit_id,),
+        ).fetchone()
+
+    if visit is None:
+        session.pop("visit_id", None)
+        session.pop("last_decision", None)
+        session.pop("last_token", None)
+        return redirect(url_for("patient.welcome"))
+
+    if visit["cannot_communicate"] == 1:
+
+        session.pop("last_decision", None)
+        session.pop("last_token", None)
+
+        if request.is_json:
+            return jsonify({
+                "error": "staff_assessment_required",
+                "message": "Please contact hospital staff directly."
+            }), 409
+
+        return render_template("staff_assistance.html"), 403
+
+    return None
+
+
+
 
 @patient_bp.route("/")
 def welcome():
